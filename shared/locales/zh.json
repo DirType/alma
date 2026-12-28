@@ -2811,7 +2811,7 @@
             "executable": "可执行文件",
             "trust": "输入可信 .exe 的绝对路径或 PATH 中的名称。该程序会收到工具命令和环境变量中的密钥。",
             "arguments": "参数",
-            "flags": "用空格分隔各选项，最后一项为 -c 或 -Command。"
+            "flags": "选项用空格分隔。Bash 需兼容 MSYS 路径，以 -c 结尾。PowerShell 以 -Command 结尾。"
         },
         "trayIconStyle": {
             "title": "托盘图标样式",

@@ -201,6 +201,9 @@ func TestG293WinBashBlock(t *testing.T) {
 	save(`{"enabled":true,"type":"bash","path":` + jsonx.MarshalString(`"`+bash+`"`) + `,"args":["-c"]}`)
 	if b, why := s.goBashBlock(ctx, db, "t1"); b == nil || b.Shell != bash || strings.Join(b.ShellArgs, " ") != "-c" {
 		t.Fatalf("custom Bash: %+v %q", b, why)
+	} else if !fileExists(filepath.Join(b.CliDir, "alma")) || fileExists(filepath.Join(b.CliDir, "alma.cmd")) ||
+		!strings.HasPrefix(b.Env["PATH"], b.CliDir+";") {
+		t.Fatal("custom Bash must find the sh wrapper first, without a sibling alma.cmd")
 	}
 	for _, invalid := range []string{
 		`{"enabled":true}`,

@@ -153,7 +153,7 @@ function resolveCustomShell({ path: name, type, args }: Partial<ShellInfo>): She
         (base === 'bash.exe' && (type !== 'bash' || ['system32', 'sysnative', 'windowsapps'].includes(dir))) ||
         ((base === PWSH_EXE || base === LEGACY_POWERSHELL_EXE) && type !== 'powershell')
     ) {
-        throw new Error('Custom shell: select a Bash or PowerShell compatible executable and matching syntax.');
+        throw new Error('Custom shell: choose Bash with MSYS-style paths or PowerShell and select the matching syntax.');
     }
     const bash = type === 'bash';
     const flags = bash ? ['-l', '--login', '--noprofile', '--norc'] : ['-noprofile', '-nologo', '-noninteractive'];
@@ -189,7 +189,7 @@ export function promptShell() {
 export function customShellNote(sh: { type: string; path: string }): string {
     if (sh.type === 'invalid') return 'Windows. Bash is unavailable. Check the custom shell in Settings > General.';
     if (sh.type === 'bash') {
-        return 'Windows. Bash runs through a custom shell. Use Bash syntax, && and /dev/null. Do not assume Git Bash drive mappings.';
+        return 'Windows. Bash runs through a custom shell. Use Bash syntax, &&, /dev/null and MSYS-style drive paths such as /c/Users/.';
     }
     if (!isPwsh(sh.path) && path.win32.basename(sh.path).toLowerCase() !== LEGACY_POWERSHELL_EXE) {
         return 'Windows. Use PowerShell syntax with ; for chaining and $null for discarded output. Do not assume && or ||.';

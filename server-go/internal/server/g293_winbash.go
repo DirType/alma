@@ -308,7 +308,7 @@ func (s *Server) goBashBlockWin(ctx context.Context, db *sql.DB, threadID string
 		}
 	}
 	scratch := bashScratchDirWin(e, home)
-	cliDir := s.bashCliDir(resources, dirname, scratch)
+	cliDir := s.bashCliDir(resources, dirname, scratch, sh.Custom && sh.Type == "bash")
 	return &nodebridge.TurnNativeBash{
 		Shell:      sh.Path,
 		ShellArgs:  sh.Args,

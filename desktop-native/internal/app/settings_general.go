@@ -1087,7 +1087,7 @@ func (s *settingsWindow) customAgentShellRows(c *ui.Context, p *theme.Palette) {
 			})
 		})
 	sRow(c.Key("shell-args"), p, T("settings.windowsShell.arguments", "Arguments"),
-		T("settings.windowsShell.flags", "Separate flags with spaces. End with -c or -Command."), func() {
+		T("settings.windowsShell.flags", "Separate flags with spaces. Bash requires MSYS paths and -c. Use -Command for PowerShell."), func() {
 			d := netSState(s).draft(key + "args")
 			in := ui.TextInputBase(c.Key("shell-flags"), d)
 			if !in.Focused() {

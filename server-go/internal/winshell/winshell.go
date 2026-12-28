@@ -134,7 +134,7 @@ func Custom(file, kind string, args []any) (Info, string) {
 		base == "wsl.exe" || base == "fish.exe" || base == "nu.exe" || base == "nushell.exe" || base == "cmd.exe",
 		base == "bash.exe" && (!bash || dir == "system32" || dir == "sysnative" || dir == "windowsapps"),
 		(base == pwshExe || base == legacyExe) && bash:
-		return bad, "custom shell: select a Bash or PowerShell compatible executable and matching syntax"
+		return bad, "custom shell: choose Bash with MSYS-style paths or PowerShell and select the matching syntax"
 	}
 	// A script or a second command here would escape the approval gate.
 	const why = "custom shell: use startup flags followed by -c (Bash) or -Command (PowerShell)"
@@ -169,7 +169,7 @@ func CustomNote(custom bool, kind, file string) string {
 		return "Windows. Bash is unavailable. Check the custom shell in Settings > General."
 	}
 	if kind == "bash" {
-		return "Windows. Bash runs through a custom shell. Use Bash syntax, && and /dev/null. Do not assume Git Bash drive mappings."
+		return "Windows. Bash runs through a custom shell. Use Bash syntax, &&, /dev/null and MSYS-style drive paths such as /c/Users/."
 	}
 	if !IsPwsh(file) && !strings.EqualFold(filepath.Base(file), legacyExe) {
 		return "Windows. Use PowerShell syntax with ; for chaining and $null for discarded output. Do not assume && or ||."

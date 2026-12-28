@@ -108,7 +108,7 @@ func TestCustomShellGuidance(t *testing.T) {
 		{"powershell", "C:/Shell/powershell.exe", false, "Chain with `;` ONLY"},
 		{"powershell", "C:/Shell/pwsh.exe", true, "PowerShell 7 supports all three"},
 		{"powershell", "C:/Shell/wrapper.exe", false, "Do not assume && or ||"},
-		{"bash", "C:/Shell/bash.exe", false, "Do not assume Git Bash drive mappings"},
+		{"bash", "C:/Shell/bash.exe", false, "MSYS-style drive paths"},
 		{"invalid", "", false, "Bash is unavailable"},
 	} {
 		got := windowsInfo(&Shell{Custom: true, Type: c.kind, Path: c.file, Pwsh: c.pwsh})
