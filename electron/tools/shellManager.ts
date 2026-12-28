@@ -6,7 +6,7 @@ import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 import { getWorkspaceRoot, getWorkspaceHostId } from './utils';
-import { getShellInfo } from '../shellDetector';
+import { getShellInfo, loginProbeShell } from '../shellDetector';
 import { buildRemoteShellArgs } from '../remote/remoteHostService';
 import { notifyBackgroundTaskComplete } from '../services/backgroundTaskResume';
 import { secretsService } from '../services/secretsService';
@@ -256,8 +256,9 @@ export function _resetLoginProfileHung(): void {
  * switches later commands to a non-login shell — when it does.
  */
 export function probeLoginProfile(timeoutMs = 8_000): Promise<boolean> {
-    const shellInfo = getShellInfo();
-    if (loginProfileHung || getWorkspaceHostId() || !shellInfo.args.includes('-l')) return Promise.resolve(false);
+    if (loginProfileHung || getWorkspaceHostId()) return Promise.resolve(false);
+    const shellInfo = loginProbeShell();
+    if (!shellInfo?.args.includes('-l')) return Promise.resolve(false);
     return new Promise(resolve => {
         let done = false;
         const child = spawn(shellInfo.path, ['-l', '-c', 'exit 0'], {
@@ -294,7 +295,7 @@ export function probeLoginProfile(timeoutMs = 8_000): Promise<boolean> {
 function buildShellSpawn(
     command: string,
     extraEnv?: Record<string, string>
-): { file: string; args: string[]; cwd: string; env: NodeJS.ProcessEnv; label: string } {
+): { file: string; args: string[]; cwd: string; env: NodeJS.ProcessEnv; label: string; custom?: boolean } {
     const hostId = getWorkspaceHostId();
     if (hostId) {
         const remote = buildRemoteShellArgs(hostId, getWorkspaceRoot(), command);
@@ -306,8 +307,9 @@ function buildShellSpawn(
     // A login profile that hangs wedges every command, /bin/echo included;
     // once probeLoginProfile has seen that, run without it (PATH comes from
     // getEnhancedEnv either way).
-    const shellArgs = loginProfileHung ? shellInfo.args.filter(a => a !== '-l') : shellInfo.args;
+    const shellArgs = loginProfileHung && !shellInfo.custom ? shellInfo.args.filter(a => a !== '-l') : shellInfo.args;
     return {
+        custom: shellInfo.custom,
         file: shellInfo.path,
         args: [...shellArgs, bindRunningCli(command, getRunningCliDirectory(), shellInfo.type)],
         cwd: resolveSpawnCwd(),
@@ -852,7 +854,7 @@ export async function runForegroundCommand(
                     durationMs: Math.round(performance.now() - start),
                     timedOut: timedOut || stalled || aborted,
                 });
-            if (!silentKill) return finish('');
+            if (!silentKill || spawnPlan.custom) return finish('');
             void probeLoginProfile().then(hung =>
                 finish(
                     hung

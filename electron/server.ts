@@ -19470,7 +19470,7 @@ Write it in the same language as the user's message (or the agent's reply if the
         try {
             const raw = databaseService.getSettings();
             const parsed = raw ? JSON.parse(raw.settingsData) : undefined;
-            configureWindowsShellPreference(parsed?.general?.windowsShell);
+            configureWindowsShellPreference(parsed?.general?.windowsShell, parsed?.general?.customAgentShell);
             configureTerminalShell(parsed?.terminal?.shell); // the shell a new terminal tab runs
         } catch {
             /* keep current preference */
@@ -21972,7 +21972,7 @@ Write it in the same language as the user's message (or the agent's reply if the
         try {
             const raw = databaseService.getSettings();
             const parsed = raw ? JSON.parse(raw.settingsData) : undefined;
-            configureWindowsShellPreference(parsed?.general?.windowsShell);
+            configureWindowsShellPreference(parsed?.general?.windowsShell, parsed?.general?.customAgentShell);
             configureTerminalShell(parsed?.terminal?.shell); // the shell a new terminal tab runs
         } catch {
             /* keep current preference */
@@ -36952,7 +36952,7 @@ ${memoryList}`;
         try {
             const raw = databaseService.getSettings();
             const parsed = raw ? JSON.parse(raw.settingsData) : undefined;
-            configureWindowsShellPreference(parsed?.general?.windowsShell);
+            configureWindowsShellPreference(parsed?.general?.windowsShell, parsed?.general?.customAgentShell);
             configureTerminalShell(parsed?.terminal?.shell); // the shell a new terminal tab runs
         } catch (error) {
             // Unreadable settings row: keep the default 'auto'.
